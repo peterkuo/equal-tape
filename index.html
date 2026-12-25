@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="description" content="Equal Tape — offline tape-measure spacing calculator for hanging frames, shelves, and evenly spaced wall holes with exact cumulative marks.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Equal Tape">
+  <meta property="og:description" content="Precision tape-measure spacing calculator for frames, shelves, and equal wall holes. Exact cumulative marks, dual-hook mode, 100% offline SVG.">
+  <title>Equal Tape</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main id="appRoot">
+    <header class="topbar">
+      <div class="title-group">
+        <strong id="appTitle">Equal Tape</strong>
+        <small id="version" class="version-stamp" dir="ltr"></small>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span id="errorBannerText" data-text="unexpectedError">Something went wrong.</span>
+      <button id="errorReset" type="button" data-text="resetDefaults">Reset defaults</button>
+    </div>
+
+    <div id="workspace" class="workspace">
+      <section class="tape-card" aria-labelledby="tapeHeading">
+        <div class="tape-toolbar">
+          <div class="tape-heading-row">
+            <h1 id="tapeHeading" class="section-label" data-text="tapeTitle">Cumulative tape marks</h1>
+            <span id="tapeStatus" class="tape-status" dir="ltr"></span>
+          </div>
+          <div class="tape-controls" role="group" aria-label="Tape view">
+            <div class="segmented segmented-sm" id="originGroup">
+              <button id="originLeft" type="button" class="seg-btn active" data-origin="left" aria-pressed="true" data-text="originLeft">0 →</button>
+              <button id="originRight" type="button" class="seg-btn" data-origin="right" aria-pressed="false" data-text="originRight">← 0</button>
+            </div>
+            <div class="segmented segmented-sm" id="zoomGroup">
+              <button id="zoomFit" type="button" class="seg-btn active" data-zoom="1" aria-pressed="true" data-text="zoomFit">Fit</button>
+              <button id="zoom2x" type="button" class="seg-btn" data-zoom="2" aria-pressed="false">2×</button>
+              <button id="zoom3x" type="button" class="seg-btn" data-zoom="3" aria-pressed="false">3×</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="calcWarning" class="calc-warning" role="status" aria-live="polite" hidden></div>
+
+        <div id="tapeScroll" class="tape-scroll" dir="ltr">
+          <svg id="tapeSvg" class="tape-svg" role="img" aria-label="Interactive tape measure spacing diagram" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <div class="kpi-strip" dir="ltr">
+          <div class="kpi-cell">
+            <span class="kpi-label" data-text="kpiGap">Gap</span>
+            <output id="kpiGap" class="kpi-value">—</output>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label" data-text="kpiMargins">Margins L / R</span>
+            <output id="kpiMargins" class="kpi-value">—</output>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label" data-text="kpiHoles">Total holes</span>
+            <output id="kpiHoles" class="kpi-value">—</output>
+          </div>
+          <div class="kpi-cell" id="kpiHookCell">
+            <span class="kpi-label" data-text="kpiHookSpan">Hook span</span>
+            <output id="kpiHook" class="kpi-value">—</output>
+          </div>
+        </div>
+      </section>
+
+      <div class="lower-grid">
+        <section class="panel controls-panel" aria-labelledby="setupHeading">
+          <div class="panel-head">
+            <h2 id="setupHeading" class="section-label" data-text="setupTitle">Wall &amp; items</h2>
+            <div class="segmented segmented-sm" id="unitGroup" role="group" aria-label="Unit">
+              <button id="unitCm" type="button" class="seg-btn active" data-unit="cm" aria-pressed="true">cm</button>
+              <button id="unitMm" type="button" class="seg-btn" data-unit="mm" aria-pressed="false">mm</button>
+              <button id="unitIn" type="button" class="seg-btn" data-unit="in" aria-pressed="false">in</button>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span class="field-label" data-text="wallWidth">Wall width</span>
+              <div class="stepper">
+                <button id="wallDec" type="button" class="step-btn" aria-label="Decrease wall width">−</button>
+                <input id="wallWidth" type="number" inputmode="decimal" min="1" max="10000" step="any" value="240">
+                <button id="wallInc" type="button" class="step-btn" aria-label="Increase wall width">+</button>
+              </div>
+              <span class="field-unit" id="wallUnit">cm</span>
+            </label>
+
+            <label class="field">
+              <span class="field-label" data-text="itemCount">Items</span>
+              <div class="stepper">
+                <button id="countDec" type="button" class="step-btn" aria-label="Decrease item count">−</button>
+                <input id="itemCount" type="number" inputmode="numeric" min="1" max="24" step="1" value="3">
+                <button id="countInc" type="button" class="step-btn" aria-label="Increase item count">+</button>
+              </div>
+              <span class="field-unit" data-text="unitPcs">pcs</span>
+            </label>
+
+            <label class="field">
+              <span class="field-label" data-text="itemWidth">Item width</span>
+              <div class="stepper">
+                <button id="itemDec" type="button" class="step-btn" aria-label="Decrease item width">−</button>
+                <input id="itemWidth" type="number" inputmode="decimal" min="0" max="10000" step="any" value="40">
+                <button id="itemInc" type="button" class="step-btn" aria-label="Increase item width">+</button>
+              </div>
+              <span class="field-unit" id="itemUnit">cm</span>
+            </label>
+          </div>
+
+          <div class="control-block">
+            <span class="field-label" data-text="marginMode">Margin rule</span>
+            <div class="segmented" id="marginGroup" role="group" aria-label="Margin rule">
+              <button id="marginEqual" type="button" class="seg-btn active" data-margin="equal" aria-pressed="true" data-text="marginEqual">Equal</button>
+              <button id="marginHalf" type="button" class="seg-btn" data-margin="half" aria-pressed="false" data-text="marginHalf">Half edge</button>
+              <button id="marginCustom" type="button" class="seg-btn" data-margin="custom" aria-pressed="false" data-text="marginCustom">Custom</button>
+            </div>
+          </div>
+
+          <div id="customMarginsRow" class="field-grid field-grid-2" hidden>
+            <label class="field">
+              <span class="field-label" data-text="leftMargin">Left margin</span>
+              <div class="stepper">
+                <button id="leftDec" type="button" class="step-btn" aria-label="Decrease left margin">−</button>
+                <input id="leftMargin" type="number" inputmode="decimal" min="0" max="10000" step="any" value="30">
+                <button id="leftInc" type="button" class="step-btn" aria-label="Increase left margin">+</button>
+              </div>
+              <span class="field-unit" id="leftUnit">cm</span>
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="rightMargin">Right margin</span>
+              <div class="stepper">
+                <button id="rightDec" type="button" class="step-btn" aria-label="Decrease right margin">−</button>
+                <input id="rightMargin" type="number" inputmode="decimal" min="0" max="10000" step="any" value="30">
+                <button id="rightInc" type="button" class="step-btn" aria-label="Increase right margin">+</button>
+              </div>
+              <span class="field-unit" id="rightUnit">cm</span>
+            </label>
+          </div>
+
+          <div class="control-block">
+            <span class="field-label" data-text="mountMode">Hook mode</span>
+            <div class="segmented" id="mountGroup" role="group" aria-label="Hook mode">
+              <button id="mountSingle" type="button" class="seg-btn active" data-mount="single" aria-pressed="true" data-text="mountSingle">Single center</button>
+              <button id="mountDual" type="button" class="seg-btn" data-mount="dual" aria-pressed="false" data-text="mountDual">Dual hooks</button>
+            </div>
+          </div>
+
+          <div id="hookSpanRow" class="field-grid field-grid-1" hidden>
+            <label class="field">
+              <span class="field-label" data-text="hookSpan">Hole spacing per item</span>
+              <div class="stepper">
+                <button id="hookDec" type="button" class="step-btn" aria-label="Decrease hook spacing">−</button>
+                <input id="hookSpan" type="number" inputmode="decimal" min="0" max="10000" step="any" value="24">
+                <button id="hookInc" type="button" class="step-btn" aria-label="Increase hook spacing">+</button>
+              </div>
+              <span class="field-unit" id="hookUnit">cm</span>
+            </label>
+          </div>
+
+          <div class="action-bar">
+            <button id="shareBtn" type="button" class="btn btn-primary">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span data-text="shareLink">Share setup</span>
+            </button>
+            <button id="copyListBtn" type="button" class="btn">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copyList">Copy marks</span>
+            </button>
+            <button id="exportSvgBtn" type="button" class="btn">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-text="exportSvg">Export SVG</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="listHeading">
+          <div class="panel-head">
+            <h2 id="listHeading" class="section-label" data-text="listTitle">Drilling checklist</h2>
+            <button id="clearChecksBtn" type="button" class="text-btn" data-text="clearChecks" disabled>Clear ticks</button>
+          </div>
+          <div class="table-wrap">
+            <table class="marks-table" id="marksTable">
+              <thead>
+                <tr>
+                  <th class="col-tick" scope="col" aria-label="Done">✓</th>
+                  <th class="col-id" scope="col">#</th>
+                  <th class="col-pos" scope="col" data-text="colMark">Tape mark</th>
+                  <th class="col-delta" scope="col" data-text="colStep">From prev.</th>
+                  <th class="col-center" scope="col" data-text="colCenter">Item center</th>
+                </tr>
+              </thead>
+              <tbody id="marksBody"></tbody>
+            </table>
+          </div>
+          <p class="list-note" id="listNote" data-text="listHint">Tap a mark on the tape or list to highlight it. Tick holes as you drill.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-prefs">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <label class="pref-row">
+        <span data-text="precisionLabel">Readout precision</span>
+        <select id="precisionSelect">
+          <option value="standard" data-text="precStandard">Standard (0.1 cm / 1 mm)</option>
+          <option value="fine" data-text="precFine">Fine (0.01 cm / 0.1 mm)</option>
+        </select>
+      </label>
+      <div class="pref-actions">
+        <button id="resetBtn" type="button" data-text="resetDefaults">Reset defaults</button>
+      </div>
+    </div>
+
+    <div class="help-guide">
+      <p data-text="helpIntro"></p>
+      <p data-text="helpMargin"></p>
+      <p data-text="helpDual"></p>
+      <p data-text="helpTape"></p>
+      <p data-text="helpShare"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="equal-tape.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=equal-tape&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>
