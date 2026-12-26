@@ -4,7 +4,7 @@ A precision offline tape-measure spacing calculator for hanging frames, shelves,
 
 - **Live site:** [https://peterkuo.github.io/equal-tape/](https://peterkuo.github.io/equal-tape/)
 - **More tools:** [TaiOne Web Apps directory](https://peterkuo.github.io/webApps/)
-- **Current status:** `v001 · Beta`
+- **Current status:** `v002 · Beta`
 
 ## Features
 

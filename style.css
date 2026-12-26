@@ -367,7 +367,7 @@ button:disabled {
 }
 
 .segmented-sm .seg-btn {
-  min-height: 36px;
+  min-height: 44px;
   min-width: 44px;
   padding: 4px 12px;
   font-size: 0.84rem;
@@ -387,9 +387,13 @@ button:disabled {
 /* Input fields & steppers */
 .field-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 12px;
+}
+
+.field-grid:not(.field-grid-1):not(.field-grid-2) > .field:first-child {
+  grid-column: 1 / -1;
 }
 
 .field-grid-2 {
@@ -444,6 +448,11 @@ button:disabled {
   outline-offset: 1px;
 }
 
+.stepper.is-readonly {
+  background: var(--bg);
+  border-color: var(--line);
+}
+
 .step-btn {
   min-width: 44px;
   min-height: 44px;
@@ -473,8 +482,14 @@ button:disabled {
   font-size: 0.98rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  padding: 6px 26px 6px 6px;
+  padding-block: 6px;
+  padding-inline: 8px 34px;
   appearance: textfield;
+}
+
+.stepper input:read-only {
+  color: var(--ink-soft);
+  cursor: default;
 }
 
 .stepper input::-webkit-outer-spin-button,
@@ -493,12 +508,18 @@ button:disabled {
 
 /* Action buttons */
 .action-bar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
+}
+
+.action-primary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .btn {
@@ -514,15 +535,12 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
-.btn-primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--surface);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: #333a35;
-  border-color: #333a35;
+.export-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: center;
 }
 
 .btn-icon {
@@ -537,13 +555,13 @@ button:disabled {
 }
 
 .text-btn {
-  min-height: 36px;
+  min-height: 44px;
   border: 0;
   background: transparent;
   color: var(--ink-soft);
   font-size: 0.82rem;
   font-weight: 600;
-  padding: 4px 8px;
+  padding: 4px 10px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -613,24 +631,28 @@ button:disabled {
 }
 
 .col-tick {
-  width: 44px;
+  width: 52px;
   text-align: center;
 }
 
+.marks-table td.col-tick {
+  padding: 4px 6px;
+}
+
 .tick-btn {
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  min-height: 34px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1.5px solid var(--line-strong);
   background: var(--surface);
   color: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 800;
 }
 
@@ -683,11 +705,12 @@ button:disabled {
   color: var(--ink-soft);
 }
 
-/* Toast (never shifts layout) */
+/* Toast (never shifts layout; Top Layer via popover="manual") */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom));
+  margin: 0;
+  border: 0;
+  inset: auto auto max(18px, env(safe-area-inset-bottom)) 50%;
   transform: translateX(-50%);
   background: var(--ink);
   color: var(--surface);
@@ -702,10 +725,14 @@ button:disabled {
   max-width: min(92vw, 28rem);
 }
 
+.toast:popover-open {
+  display: flex;
+}
+
 .toast[hidden] { display: none; }
 
 .toast-undo {
-  min-height: 32px;
+  min-height: 36px;
   min-width: auto;
   padding: 4px 10px;
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -929,14 +956,12 @@ pre {
   .kpi-strip:has(#kpiHookCell[hidden]) .kpi-cell:nth-child(3) {
     grid-column: 1 / -1;
   }
-  .field-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .field-grid,
   .field-grid-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .action-bar {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .field-grid:not(.field-grid-1):not(.field-grid-2) > .field:first-child {
+    grid-column: auto;
   }
   .segmented {
     flex-wrap: wrap;

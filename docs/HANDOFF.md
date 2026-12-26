@@ -5,7 +5,7 @@
 - 產品名稱：**捲尺等距打孔尺（Equal Tape）**
 - 核心用途：掛畫、裝層板、打孔專用的實體捲尺等距計算器。輸入牆面總寬、物件數量（1–24）、單件寬度（0 為純釘子／掛鉤）、留白規則（`equal` 邊距＝間距 / `half` 邊距＝半間距 / `custom` 自訂左右留白）與掛孔模式（單孔置中／雙孔掛畫與雙孔距），在高對比純向量 SVG 實體捲尺刻度圖上直接顯示每一顆釘孔的精確累積刻度與相鄰間距。
 - 裝置優先順序：全裝置可用（行動裝置單手優先，桌機寬螢幕雙欄一屏顯示）。無須特殊硬體權限，100% 離線可用。
-- 版本狀態：`v001 · Beta`（`version.js` 為 `const RELEASE = 'v001';`，頁首顯示 `v001 · Beta by TaiOne`）。
+- 版本狀態：`v002 · Beta`（`version.js` 為 `const RELEASE = 'v002';`，頁首顯示 `v002 · Beta by TaiOne`）。
 
 ## 施工前查核與適用條件
 
@@ -26,13 +26,15 @@
 
 - 採用共用 `taione` GoatCounter 端點 `https://taione.goatcounter.com/count`，限定 `https://peterkuo.github.io/equal-tape/` 與其 `index.html` 頂層可見時送出一次；僅含固定路徑 `/equal-tape/`、固定標題 `equal-tape` 與隨機防快取值，排除網址參數、片段、尺寸輸入與勾選操作；本機、離線與下載檔不啟用。
 
-## 驗證與測試結果（2026-12-25）
+## 驗證與測試結果（2026-12-26 · v002）
 
-- `node --test tools/verify.mjs`：**20 / 20 PASS**（含 18 語系、離線單檔與白名單、SW 隔離、GoatCounter 隔離、孤兒控件檢查、幾何零誤差 8 項不變量）。
+- **v002 修繕摘要（依 `docs/REVIEW.md` Top 3 與關鍵 Bug）**：
+  1. **狀態與輸入漏洞修補**：修正 `wireStepper` 的 `oninput`／`onchange` 預存編輯前快照，打字改尺寸後點 Undo 可完整還原舊尺寸與勾選；`applyHashParams()` 套用分享連結後即刻寫入 `localStorage` 並清除 `location.hash`，現場修改重整不再被洗白；單件（`count === 1`）自訂留白時將 `#rightMargin` 鎖為唯讀並自動顯示實際右留白；爆牆時停用 `#exportSvgBtn`；依單位動態同步 `<input max>`；取消 SVG 錯層 `row < 5` 寫死上限（改動態擴展至 48 孔不重疊）。
+  2. **輸入框擠壓與 RTL 修正**：桌機 `.field-grid` 改為牆寬獨佔上排、件數與物寬並排下排，`.stepper input` 改用邏輯內距 `padding-inline: 8px 34px`，解決 `mm` 四位數與 `ar` RTL 單位撞字。
+  3. **手機動線、44px 熱區與雙向對齊**：將 `.tick-btn` 放大至 `44×44px`、`.segmented-sm .seg-btn` 與 `.text-btn` 升至 `44px`；移除 `#shareBtn` 獨佔深色 `.btn-primary`；將 `.action-bar` 移至 `list-panel` 下方（複製清單與分享配置並排、匯出 SVG 收為低調次要連結），不再攔腰卡在參數與清單之間；新增清單↔捲尺雙向自動捲動對齊（`zoom > 1` 時點選清單平滑置中對應孔位）；`#toast` 升級 `popover="manual"`（R098 Top Layer）。
+- `node --test tools/verify.mjs`：**21 / 21 PASS**（含 18 語系、離線單檔與白名單、SW 隔離、GoatCounter 隔離、孤兒控件檢查、幾何零誤差 9 項不變量與 v002 回歸檢查）。
 - `node ../webapp-kit/tools/stability-lint.mjs equal-tape`：**PASS — 0 error(s), 0 warn(s)**。
 - `node ../webapp-kit/tools/stability-smoke.mjs equal-tape`：**PASS — 5 / 5 gates**。
-- 無頭瀏覽器深度互動 E2E（桌面 `1280×800`、手機 `390×844`、`de`、`ar` RTL、雙孔＋半邊距切換、`localStorage` 重整還原、`#` 分享參數還原、`file://` 實開 `offline.html`、截圖人工審視）：**全部通過，0 console.error、0 pageerror、0 失敗網路請求，無水平溢位**。
-- 視覺細節修正：已修補分段按鈕文字截斷（`全覽`、`mm` 完整顯示）、SVG 捲尺兩端刻度 `0` / `240` 防重複與內縮對齊、桌面單孔 3 格 KPI 滿寬對稱與手機 2 欄平衡。
 - 待實機驗證：iOS Safari / Android Chrome 主畫面安裝、觸控縮放捲尺手感、實際列印匯出 SVG。
 
 ## 本機預覽、測試、建置及發布指令

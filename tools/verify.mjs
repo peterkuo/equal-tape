@@ -430,4 +430,25 @@ test('spacing geometry invariants hold with zero rounding drift', () => {
   assert.equal(Math.round(one.holes[0].tapePos), 650);
   assert.equal(Math.round(one.rightMm), 1100);
   assert.ok(one.warnings.some(w => w.key === 'warnSingleCustom'));
+
+  // 9) Dense 24-item dual-hook layout (48 holes) stays valid and ordered
+  const dense = calculateLayout({ ...DEFAULT_STATE, wallMm: 2400, count: 24, itemMm: 80, mountMode: 'dual', hookSpanMm: 40 });
+  assert.equal(dense.valid, true);
+  assert.equal(dense.holes.length, 48);
+  for (let i = 1; i < dense.holes.length; i++) {
+    assert.ok(dense.holes[i].tapePos >= dense.holes[i - 1].tapePos);
+  }
+});
+
+test('review v002 regressions: hash cleanup, dynamic SVG stagger, 44px ticks, logical input padding', () => {
+  const js = read('app.js');
+  const css = read('style.css');
+  const html = read('index.html');
+  assert.match(js, /function applyHashParams[\s\S]*?clearLocationHash\(\)/);
+  assert.doesNotMatch(js, /while\s*\(\s*row\s*<\s*5\b/);
+  assert.match(js, /el\('exportSvgBtn'\)\.disabled\s*=\s*!calc\.valid/);
+  assert.match(css, /\.tick-btn\s*\{[\s\S]*?width:\s*44px;[\s\S]*?height:\s*44px;/);
+  assert.match(css, /\.stepper input\s*\{[\s\S]*?padding-inline:/);
+  assert.match(html, /id="toast"[^>]*popover="manual"/);
+  assert.ok(html.indexOf('class="action-bar"') > html.indexOf('id="marksTable"'));
 });

@@ -103,7 +103,7 @@
               <span class="field-label" data-text="wallWidth">Wall width</span>
               <div class="stepper">
                 <button id="wallDec" type="button" class="step-btn" aria-label="Decrease wall width">−</button>
-                <input id="wallWidth" type="number" inputmode="decimal" min="1" max="10000" step="any" value="240">
+                <input id="wallWidth" type="number" inputmode="decimal" min="1" max="100000" step="any" value="240">
                 <button id="wallInc" type="button" class="step-btn" aria-label="Increase wall width">+</button>
               </div>
               <span class="field-unit" id="wallUnit">cm</span>
@@ -123,7 +123,7 @@
               <span class="field-label" data-text="itemWidth">Item width</span>
               <div class="stepper">
                 <button id="itemDec" type="button" class="step-btn" aria-label="Decrease item width">−</button>
-                <input id="itemWidth" type="number" inputmode="decimal" min="0" max="10000" step="any" value="40">
+                <input id="itemWidth" type="number" inputmode="decimal" min="0" max="100000" step="any" value="40">
                 <button id="itemInc" type="button" class="step-btn" aria-label="Increase item width">+</button>
               </div>
               <span class="field-unit" id="itemUnit">cm</span>
@@ -144,7 +144,7 @@
               <span class="field-label" data-text="leftMargin">Left margin</span>
               <div class="stepper">
                 <button id="leftDec" type="button" class="step-btn" aria-label="Decrease left margin">−</button>
-                <input id="leftMargin" type="number" inputmode="decimal" min="0" max="10000" step="any" value="30">
+                <input id="leftMargin" type="number" inputmode="decimal" min="0" max="100000" step="any" value="30">
                 <button id="leftInc" type="button" class="step-btn" aria-label="Increase left margin">+</button>
               </div>
               <span class="field-unit" id="leftUnit">cm</span>
@@ -153,7 +153,7 @@
               <span class="field-label" data-text="rightMargin">Right margin</span>
               <div class="stepper">
                 <button id="rightDec" type="button" class="step-btn" aria-label="Decrease right margin">−</button>
-                <input id="rightMargin" type="number" inputmode="decimal" min="0" max="10000" step="any" value="30">
+                <input id="rightMargin" type="number" inputmode="decimal" min="0" max="100000" step="any" value="30">
                 <button id="rightInc" type="button" class="step-btn" aria-label="Increase right margin">+</button>
               </div>
               <span class="field-unit" id="rightUnit">cm</span>
@@ -173,26 +173,11 @@
               <span class="field-label" data-text="hookSpan">Hole spacing per item</span>
               <div class="stepper">
                 <button id="hookDec" type="button" class="step-btn" aria-label="Decrease hook spacing">−</button>
-                <input id="hookSpan" type="number" inputmode="decimal" min="0" max="10000" step="any" value="24">
+                <input id="hookSpan" type="number" inputmode="decimal" min="0" max="100000" step="any" value="24">
                 <button id="hookInc" type="button" class="step-btn" aria-label="Increase hook spacing">+</button>
               </div>
               <span class="field-unit" id="hookUnit">cm</span>
             </label>
-          </div>
-
-          <div class="action-bar">
-            <button id="shareBtn" type="button" class="btn btn-primary">
-              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              <span data-text="shareLink">Share setup</span>
-            </button>
-            <button id="copyListBtn" type="button" class="btn">
-              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <span data-text="copyList">Copy marks</span>
-            </button>
-            <button id="exportSvgBtn" type="button" class="btn">
-              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span data-text="exportSvg">Export SVG</span>
-            </button>
           </div>
         </section>
 
@@ -216,12 +201,28 @@
             </table>
           </div>
           <p class="list-note" id="listNote" data-text="listHint">Tap a mark on the tape or list to highlight it. Tick holes as you drill.</p>
+          <div class="action-bar">
+            <div class="action-primary">
+              <button id="copyListBtn" type="button" class="btn">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span data-text="copyList">Copy marks</span>
+              </button>
+              <button id="shareBtn" type="button" class="btn">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span data-text="shareLink">Share setup</span>
+              </button>
+            </div>
+            <button id="exportSvgBtn" type="button" class="text-btn export-link">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-text="exportSvg">Export SVG</span>
+            </button>
+          </div>
         </section>
       </div>
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
   </div>

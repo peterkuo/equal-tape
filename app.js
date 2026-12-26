@@ -106,6 +106,12 @@ function hasCheckedMarks() {
   return Array.isArray(state.checked) && state.checked.length > 0;
 }
 
+function clearLocationHash() {
+  if (location.protocol !== 'file:' && location.hash) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+}
+
 // Parse optional hash parameters for shareable setups (no private data)
 function applyHashParams() {
   const rawHash = location.hash ? location.hash.slice(1) : '';
@@ -125,6 +131,8 @@ function applyHashParams() {
   if (params.has('d')) next.hookSpanMm = clampNum(Number(params.get('d')) * factor, 0, 100000, state.hookSpanMm);
   if (params.has('o') && ['left', 'right'].includes(params.get('o'))) next.origin = params.get('o');
   state = sanitizeState(next);
+  saveState();
+  clearLocationHash();
 }
 
 // Language setup
@@ -445,7 +453,7 @@ function buildTapeSvg(calc, forExport = false) {
       const idText = `#${h.itemIndex}${h.sub}`;
       const halfW = Math.max(24, (Math.max(valText.length, idText.length) * charW) / 2 + 8);
       let row = 0;
-      while (row < 5 && rowEnds[row] !== undefined && x - halfW < rowEnds[row] + 6) {
+      while (row < 48 && rowEnds[row] !== undefined && x - halfW < rowEnds[row] + 6) {
         row++;
       }
       rowEnds[row] = x + halfW;
@@ -720,6 +728,7 @@ function buildTapeSvg(calc, forExport = false) {
         const selectHole = () => {
           activeHoleId = activeHoleId === hole.id ? null : hole.id;
           renderAll();
+          if (activeHoleId) scrollListToHole(activeHoleId);
         };
         g.onclick = selectHole;
         g.onkeydown = e => {
@@ -843,8 +852,28 @@ function renderChecklist(calc) {
     tr.onclick = () => {
       activeHoleId = activeHoleId === h.id ? null : h.id;
       renderAll();
+      if (activeHoleId) scrollTapeToHole(activeHoleId);
     };
     body.append(tr);
+  }
+}
+
+function scrollTapeToHole(holeId) {
+  if (!holeId || state.zoom <= 1) return;
+  const scroller = el('tapeScroll');
+  const marker = el('tapeSvg')?.querySelector(`[data-hole-id="${holeId}"]`);
+  if (!scroller || !marker || typeof scroller.scrollTo !== 'function') return;
+  const scrollerRect = scroller.getBoundingClientRect();
+  const markerRect = marker.getBoundingClientRect();
+  const targetLeft = scroller.scrollLeft + (markerRect.left - scrollerRect.left) + (markerRect.width / 2) - (scrollerRect.width / 2);
+  scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+}
+
+function scrollListToHole(holeId) {
+  if (!holeId) return;
+  const row = el('marksBody')?.querySelector(`tr[data-hole-id="${holeId}"]`);
+  if (row && typeof row.scrollIntoView === 'function') {
+    row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 }
 
@@ -874,11 +903,29 @@ function syncInputsFromState() {
     const node = el(id);
     if (node && node !== active) node.value = str;
   };
+  const singleCustom = state.count === 1 && state.marginMode === 'custom';
+  const displayRightMm = singleCustom
+    ? Math.max(0, state.wallMm - state.leftMm - state.itemMm)
+    : state.rightMm;
+  const maxUnitVal = state.unit === 'mm' ? '100000' : state.unit === 'in' ? '4000' : '10000';
+
+  for (const id of ['wallWidth', 'itemWidth', 'leftMargin', 'rightMargin', 'hookSpan']) {
+    const node = el(id);
+    if (node) node.max = maxUnitVal;
+  }
+
   setVal('wallWidth', formatInputVal(state.wallMm));
   setVal('itemCount', String(state.count));
   setVal('itemWidth', formatInputVal(state.itemMm));
   setVal('leftMargin', formatInputVal(state.leftMm));
-  setVal('rightMargin', formatInputVal(state.rightMm));
+  const rightInput = el('rightMargin');
+  if (rightInput) {
+    rightInput.readOnly = singleCustom;
+    if (singleCustom || rightInput !== active) rightInput.value = formatInputVal(displayRightMm);
+    rightInput.closest?.('.stepper')?.classList.toggle('is-readonly', singleCustom);
+  }
+  el('rightDec').disabled = singleCustom;
+  el('rightInc').disabled = singleCustom;
   setVal('hookSpan', formatInputVal(state.hookSpanMm));
 
   for (const id of ['wallUnit', 'itemUnit', 'leftUnit', 'rightUnit', 'hookUnit']) {
@@ -902,17 +949,34 @@ function renderAll() {
   renderTape(calc);
   renderKpis(calc);
   renderChecklist(calc);
+  el('exportSvgBtn').disabled = !calc.valid;
 }
 
-// Toast with optional Undo (does not shift layout)
+function openToast() {
+  const node = el('toast');
+  node.hidden = false;
+  if (typeof node.showPopover === 'function') {
+    try { node.showPopover(); } catch {}
+  }
+}
+
+function closeToast() {
+  const node = el('toast');
+  if (typeof node.hidePopover === 'function') {
+    try { node.hidePopover(); } catch {}
+  }
+  node.hidden = true;
+}
+
+// Toast with optional Undo (does not shift layout; Top Layer via popover="manual")
 function showToast(message, undoState = null) {
   clearTimeout(toastTimer);
   el('toastText').textContent = message;
   undoSnapshot = undoState;
   el('toastUndo').hidden = !undoState;
-  el('toast').hidden = false;
+  openToast();
   toastTimer = setTimeout(() => {
-    el('toast').hidden = true;
+    closeToast();
     undoSnapshot = null;
   }, undoState ? 3600 : 1800);
 }
@@ -921,22 +985,30 @@ el('toastUndo').onclick = () => {
   if (!undoSnapshot) return;
   state = sanitizeState(undoSnapshot);
   undoSnapshot = null;
-  el('toast').hidden = true;
+  closeToast();
   clearTimeout(toastTimer);
   saveState();
   syncInputsFromState();
   renderAll();
 };
 
-function mutateGeometry(updater) {
-  const prev = { ...state, checked: [...state.checked] };
-  const hadTicks = state.checked.length > 0;
+function syncSingleCustomRight(s) {
+  if (s.count === 1 && s.marginMode === 'custom') {
+    s.rightMm = Math.max(0, Math.round((s.wallMm - s.leftMm - s.itemMm) * 100) / 100);
+  }
+}
+
+function mutateGeometry(updater, explicitPrev = null) {
+  const prev = explicitPrev || { ...state, checked: [...state.checked] };
+  const hadTicks = prev.checked.length > 0;
   updater(state);
+  syncSingleCustomRight(state);
   state = sanitizeState(state);
   if (hadTicks) {
     state.checked = [];
     showToast(t('toastTicksReset'), prev);
   }
+  clearLocationHash();
   saveState();
   syncInputsFromState();
   renderAll();
@@ -947,6 +1019,7 @@ function toggleHoleTick(holeId) {
   if (set.has(holeId)) set.delete(holeId);
   else set.add(holeId);
   state.checked = [...set];
+  clearLocationHash();
   saveState();
   renderAll();
 }
@@ -1025,35 +1098,59 @@ function stepMm(kind) {
 
 function wireStepper(inputId, decId, incId, prop, kind, minMm, maxMm) {
   const input = el(inputId);
-  const readVal = () => {
-    const v = Number(input.value);
-    if (!Number.isFinite(v)) return;
+  let editSnapshot = null;
+
+  const parseTarget = () => {
+    const raw = input.value.trim();
+    if (raw === '') return null;
+    const v = Number(raw);
+    if (!Number.isFinite(v)) return null;
     if (kind === 'count') {
-      mutateGeometry(s => { s[prop] = Math.round(clampNum(v, 1, 24, s[prop])); });
-    } else {
-      mutateGeometry(s => { s[prop] = clampNum(v * UNIT_MM[s.unit], minMm, maxMm, s[prop]); });
+      const next = Math.round(v);
+      return next >= 1 && next <= 24 ? next : null;
     }
+    const mm = v * UNIT_MM[state.unit];
+    return mm >= minMm && mm <= maxMm ? mm : null;
   };
-  input.onchange = readVal;
+
+  input.onfocus = () => {
+    editSnapshot = null;
+  };
+
   input.oninput = () => {
-    const v = Number(input.value);
-    if (!Number.isFinite(v) || input.value.trim() === '') return;
-    if (kind === 'count') {
-      if (v >= 1 && v <= 24) {
-        state.count = Math.round(v);
-        saveState();
-        renderAll();
+    if (input.readOnly) return;
+    const nextVal = parseTarget();
+    if (nextVal === null || Math.abs(nextVal - state[prop]) < 1e-9) return;
+    if (!editSnapshot) editSnapshot = { ...state, checked: [...state.checked] };
+    mutateGeometry(s => { s[prop] = nextVal; }, editSnapshot);
+  };
+
+  input.onchange = () => {
+    if (input.readOnly) return;
+    const raw = input.value.trim();
+    const v = Number(raw);
+    if (raw !== '' && Number.isFinite(v)) {
+      const clamped = kind === 'count'
+        ? Math.round(clampNum(v, 1, 24, state[prop]))
+        : clampNum(v * UNIT_MM[state.unit], minMm, maxMm, state[prop]);
+      if (Math.abs(clamped - state[prop]) > 1e-9) {
+        mutateGeometry(s => { s[prop] = clamped; }, editSnapshot);
+      } else {
+        syncInputsFromState();
       }
     } else {
-      const mm = v * UNIT_MM[state.unit];
-      if (mm >= minMm && mm <= maxMm) {
-        state[prop] = mm;
-        saveState();
-        renderAll();
-      }
+      syncInputsFromState();
     }
+    editSnapshot = null;
   };
+
+  input.onblur = () => {
+    editSnapshot = null;
+    syncInputsFromState();
+  };
+
   el(decId).onclick = () => {
+    if (input.readOnly) return;
     mutateGeometry(s => {
       const delta = stepMm(kind);
       s[prop] = kind === 'count'
@@ -1062,6 +1159,7 @@ function wireStepper(inputId, decId, incId, prop, kind, minMm, maxMm) {
     });
   };
   el(incId).onclick = () => {
+    if (input.readOnly) return;
     mutateGeometry(s => {
       const delta = stepMm(kind);
       s[prop] = kind === 'count'
@@ -1142,6 +1240,7 @@ el('copyListBtn').onclick = () => copyText(buildChecklistText(), 'toastCopiedLis
 
 el('exportSvgBtn').onclick = () => {
   const calc = lastCalc || calculateLayout(state);
+  if (!calc.valid) return;
   const svg = buildTapeSvg(calc, true);
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
   const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });

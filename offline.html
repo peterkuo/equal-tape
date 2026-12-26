@@ -381,7 +381,7 @@ button:disabled {
 }
 
 .segmented-sm .seg-btn {
-  min-height: 36px;
+  min-height: 44px;
   min-width: 44px;
   padding: 4px 12px;
   font-size: 0.84rem;
@@ -401,9 +401,13 @@ button:disabled {
 /* Input fields & steppers */
 .field-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 12px;
+}
+
+.field-grid:not(.field-grid-1):not(.field-grid-2) > .field:first-child {
+  grid-column: 1 / -1;
 }
 
 .field-grid-2 {
@@ -458,6 +462,11 @@ button:disabled {
   outline-offset: 1px;
 }
 
+.stepper.is-readonly {
+  background: var(--bg);
+  border-color: var(--line);
+}
+
 .step-btn {
   min-width: 44px;
   min-height: 44px;
@@ -487,8 +496,14 @@ button:disabled {
   font-size: 0.98rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  padding: 6px 26px 6px 6px;
+  padding-block: 6px;
+  padding-inline: 8px 34px;
   appearance: textfield;
+}
+
+.stepper input:read-only {
+  color: var(--ink-soft);
+  cursor: default;
 }
 
 .stepper input::-webkit-outer-spin-button,
@@ -507,12 +522,18 @@ button:disabled {
 
 /* Action buttons */
 .action-bar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
+}
+
+.action-primary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .btn {
@@ -528,15 +549,12 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
-.btn-primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--surface);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: #333a35;
-  border-color: #333a35;
+.export-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: center;
 }
 
 .btn-icon {
@@ -551,13 +569,13 @@ button:disabled {
 }
 
 .text-btn {
-  min-height: 36px;
+  min-height: 44px;
   border: 0;
   background: transparent;
   color: var(--ink-soft);
   font-size: 0.82rem;
   font-weight: 600;
-  padding: 4px 8px;
+  padding: 4px 10px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -627,24 +645,28 @@ button:disabled {
 }
 
 .col-tick {
-  width: 44px;
+  width: 52px;
   text-align: center;
 }
 
+.marks-table td.col-tick {
+  padding: 4px 6px;
+}
+
 .tick-btn {
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  min-height: 34px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1.5px solid var(--line-strong);
   background: var(--surface);
   color: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 800;
 }
 
@@ -697,11 +719,12 @@ button:disabled {
   color: var(--ink-soft);
 }
 
-/* Toast (never shifts layout) */
+/* Toast (never shifts layout; Top Layer via popover="manual") */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom));
+  margin: 0;
+  border: 0;
+  inset: auto auto max(18px, env(safe-area-inset-bottom)) 50%;
   transform: translateX(-50%);
   background: var(--ink);
   color: var(--surface);
@@ -716,10 +739,14 @@ button:disabled {
   max-width: min(92vw, 28rem);
 }
 
+.toast:popover-open {
+  display: flex;
+}
+
 .toast[hidden] { display: none; }
 
 .toast-undo {
-  min-height: 32px;
+  min-height: 36px;
   min-width: auto;
   padding: 4px 10px;
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -943,14 +970,12 @@ pre {
   .kpi-strip:has(#kpiHookCell[hidden]) .kpi-cell:nth-child(3) {
     grid-column: 1 / -1;
   }
-  .field-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .field-grid,
   .field-grid-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .action-bar {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .field-grid:not(.field-grid-1):not(.field-grid-2) > .field:first-child {
+    grid-column: auto;
   }
   .segmented {
     flex-wrap: wrap;
@@ -1059,7 +1084,7 @@ pre {
               <span class="field-label" data-text="wallWidth">Wall width</span>
               <div class="stepper">
                 <button id="wallDec" type="button" class="step-btn" aria-label="Decrease wall width">−</button>
-                <input id="wallWidth" type="number" inputmode="decimal" min="1" max="10000" step="any" value="240">
+                <input id="wallWidth" type="number" inputmode="decimal" min="1" max="100000" step="any" value="240">
                 <button id="wallInc" type="button" class="step-btn" aria-label="Increase wall width">+</button>
               </div>
               <span class="field-unit" id="wallUnit">cm</span>
@@ -1079,7 +1104,7 @@ pre {
               <span class="field-label" data-text="itemWidth">Item width</span>
               <div class="stepper">
                 <button id="itemDec" type="button" class="step-btn" aria-label="Decrease item width">−</button>
-                <input id="itemWidth" type="number" inputmode="decimal" min="0" max="10000" step="any" value="40">
+                <input id="itemWidth" type="number" inputmode="decimal" min="0" max="100000" step="any" value="40">
                 <button id="itemInc" type="button" class="step-btn" aria-label="Increase item width">+</button>
               </div>
               <span class="field-unit" id="itemUnit">cm</span>
@@ -1100,7 +1125,7 @@ pre {
               <span class="field-label" data-text="leftMargin">Left margin</span>
               <div class="stepper">
                 <button id="leftDec" type="button" class="step-btn" aria-label="Decrease left margin">−</button>
-                <input id="leftMargin" type="number" inputmode="decimal" min="0" max="10000" step="any" value="30">
+                <input id="leftMargin" type="number" inputmode="decimal" min="0" max="100000" step="any" value="30">
                 <button id="leftInc" type="button" class="step-btn" aria-label="Increase left margin">+</button>
               </div>
               <span class="field-unit" id="leftUnit">cm</span>
@@ -1109,7 +1134,7 @@ pre {
               <span class="field-label" data-text="rightMargin">Right margin</span>
               <div class="stepper">
                 <button id="rightDec" type="button" class="step-btn" aria-label="Decrease right margin">−</button>
-                <input id="rightMargin" type="number" inputmode="decimal" min="0" max="10000" step="any" value="30">
+                <input id="rightMargin" type="number" inputmode="decimal" min="0" max="100000" step="any" value="30">
                 <button id="rightInc" type="button" class="step-btn" aria-label="Increase right margin">+</button>
               </div>
               <span class="field-unit" id="rightUnit">cm</span>
@@ -1129,26 +1154,11 @@ pre {
               <span class="field-label" data-text="hookSpan">Hole spacing per item</span>
               <div class="stepper">
                 <button id="hookDec" type="button" class="step-btn" aria-label="Decrease hook spacing">−</button>
-                <input id="hookSpan" type="number" inputmode="decimal" min="0" max="10000" step="any" value="24">
+                <input id="hookSpan" type="number" inputmode="decimal" min="0" max="100000" step="any" value="24">
                 <button id="hookInc" type="button" class="step-btn" aria-label="Increase hook spacing">+</button>
               </div>
               <span class="field-unit" id="hookUnit">cm</span>
             </label>
-          </div>
-
-          <div class="action-bar">
-            <button id="shareBtn" type="button" class="btn btn-primary">
-              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              <span data-text="shareLink">Share setup</span>
-            </button>
-            <button id="copyListBtn" type="button" class="btn">
-              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <span data-text="copyList">Copy marks</span>
-            </button>
-            <button id="exportSvgBtn" type="button" class="btn">
-              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span data-text="exportSvg">Export SVG</span>
-            </button>
           </div>
         </section>
 
@@ -1172,12 +1182,28 @@ pre {
             </table>
           </div>
           <p class="list-note" id="listNote" data-text="listHint">Tap a mark on the tape or list to highlight it. Tick holes as you drill.</p>
+          <div class="action-bar">
+            <div class="action-primary">
+              <button id="copyListBtn" type="button" class="btn">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span data-text="copyList">Copy marks</span>
+              </button>
+              <button id="shareBtn" type="button" class="btn">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span data-text="shareLink">Share setup</span>
+              </button>
+            </div>
+            <button id="exportSvgBtn" type="button" class="text-btn export-link">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-text="exportSvg">Export SVG</span>
+            </button>
+          </div>
         </section>
       </div>
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
   </div>
@@ -1241,7 +1267,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -3158,6 +3184,12 @@ function hasCheckedMarks() {
   return Array.isArray(state.checked) && state.checked.length > 0;
 }
 
+function clearLocationHash() {
+  if (location.protocol !== 'file:' && location.hash) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+}
+
 // Parse optional hash parameters for shareable setups (no private data)
 function applyHashParams() {
   const rawHash = location.hash ? location.hash.slice(1) : '';
@@ -3177,6 +3209,8 @@ function applyHashParams() {
   if (params.has('d')) next.hookSpanMm = clampNum(Number(params.get('d')) * factor, 0, 100000, state.hookSpanMm);
   if (params.has('o') && ['left', 'right'].includes(params.get('o'))) next.origin = params.get('o');
   state = sanitizeState(next);
+  saveState();
+  clearLocationHash();
 }
 
 // Language setup
@@ -3497,7 +3531,7 @@ function buildTapeSvg(calc, forExport = false) {
       const idText = `#${h.itemIndex}${h.sub}`;
       const halfW = Math.max(24, (Math.max(valText.length, idText.length) * charW) / 2 + 8);
       let row = 0;
-      while (row < 5 && rowEnds[row] !== undefined && x - halfW < rowEnds[row] + 6) {
+      while (row < 48 && rowEnds[row] !== undefined && x - halfW < rowEnds[row] + 6) {
         row++;
       }
       rowEnds[row] = x + halfW;
@@ -3772,6 +3806,7 @@ function buildTapeSvg(calc, forExport = false) {
         const selectHole = () => {
           activeHoleId = activeHoleId === hole.id ? null : hole.id;
           renderAll();
+          if (activeHoleId) scrollListToHole(activeHoleId);
         };
         g.onclick = selectHole;
         g.onkeydown = e => {
@@ -3895,8 +3930,28 @@ function renderChecklist(calc) {
     tr.onclick = () => {
       activeHoleId = activeHoleId === h.id ? null : h.id;
       renderAll();
+      if (activeHoleId) scrollTapeToHole(activeHoleId);
     };
     body.append(tr);
+  }
+}
+
+function scrollTapeToHole(holeId) {
+  if (!holeId || state.zoom <= 1) return;
+  const scroller = el('tapeScroll');
+  const marker = el('tapeSvg')?.querySelector(`[data-hole-id="${holeId}"]`);
+  if (!scroller || !marker || typeof scroller.scrollTo !== 'function') return;
+  const scrollerRect = scroller.getBoundingClientRect();
+  const markerRect = marker.getBoundingClientRect();
+  const targetLeft = scroller.scrollLeft + (markerRect.left - scrollerRect.left) + (markerRect.width / 2) - (scrollerRect.width / 2);
+  scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+}
+
+function scrollListToHole(holeId) {
+  if (!holeId) return;
+  const row = el('marksBody')?.querySelector(`tr[data-hole-id="${holeId}"]`);
+  if (row && typeof row.scrollIntoView === 'function') {
+    row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 }
 
@@ -3926,11 +3981,29 @@ function syncInputsFromState() {
     const node = el(id);
     if (node && node !== active) node.value = str;
   };
+  const singleCustom = state.count === 1 && state.marginMode === 'custom';
+  const displayRightMm = singleCustom
+    ? Math.max(0, state.wallMm - state.leftMm - state.itemMm)
+    : state.rightMm;
+  const maxUnitVal = state.unit === 'mm' ? '100000' : state.unit === 'in' ? '4000' : '10000';
+
+  for (const id of ['wallWidth', 'itemWidth', 'leftMargin', 'rightMargin', 'hookSpan']) {
+    const node = el(id);
+    if (node) node.max = maxUnitVal;
+  }
+
   setVal('wallWidth', formatInputVal(state.wallMm));
   setVal('itemCount', String(state.count));
   setVal('itemWidth', formatInputVal(state.itemMm));
   setVal('leftMargin', formatInputVal(state.leftMm));
-  setVal('rightMargin', formatInputVal(state.rightMm));
+  const rightInput = el('rightMargin');
+  if (rightInput) {
+    rightInput.readOnly = singleCustom;
+    if (singleCustom || rightInput !== active) rightInput.value = formatInputVal(displayRightMm);
+    rightInput.closest?.('.stepper')?.classList.toggle('is-readonly', singleCustom);
+  }
+  el('rightDec').disabled = singleCustom;
+  el('rightInc').disabled = singleCustom;
   setVal('hookSpan', formatInputVal(state.hookSpanMm));
 
   for (const id of ['wallUnit', 'itemUnit', 'leftUnit', 'rightUnit', 'hookUnit']) {
@@ -3954,17 +4027,34 @@ function renderAll() {
   renderTape(calc);
   renderKpis(calc);
   renderChecklist(calc);
+  el('exportSvgBtn').disabled = !calc.valid;
 }
 
-// Toast with optional Undo (does not shift layout)
+function openToast() {
+  const node = el('toast');
+  node.hidden = false;
+  if (typeof node.showPopover === 'function') {
+    try { node.showPopover(); } catch {}
+  }
+}
+
+function closeToast() {
+  const node = el('toast');
+  if (typeof node.hidePopover === 'function') {
+    try { node.hidePopover(); } catch {}
+  }
+  node.hidden = true;
+}
+
+// Toast with optional Undo (does not shift layout; Top Layer via popover="manual")
 function showToast(message, undoState = null) {
   clearTimeout(toastTimer);
   el('toastText').textContent = message;
   undoSnapshot = undoState;
   el('toastUndo').hidden = !undoState;
-  el('toast').hidden = false;
+  openToast();
   toastTimer = setTimeout(() => {
-    el('toast').hidden = true;
+    closeToast();
     undoSnapshot = null;
   }, undoState ? 3600 : 1800);
 }
@@ -3973,22 +4063,30 @@ el('toastUndo').onclick = () => {
   if (!undoSnapshot) return;
   state = sanitizeState(undoSnapshot);
   undoSnapshot = null;
-  el('toast').hidden = true;
+  closeToast();
   clearTimeout(toastTimer);
   saveState();
   syncInputsFromState();
   renderAll();
 };
 
-function mutateGeometry(updater) {
-  const prev = { ...state, checked: [...state.checked] };
-  const hadTicks = state.checked.length > 0;
+function syncSingleCustomRight(s) {
+  if (s.count === 1 && s.marginMode === 'custom') {
+    s.rightMm = Math.max(0, Math.round((s.wallMm - s.leftMm - s.itemMm) * 100) / 100);
+  }
+}
+
+function mutateGeometry(updater, explicitPrev = null) {
+  const prev = explicitPrev || { ...state, checked: [...state.checked] };
+  const hadTicks = prev.checked.length > 0;
   updater(state);
+  syncSingleCustomRight(state);
   state = sanitizeState(state);
   if (hadTicks) {
     state.checked = [];
     showToast(t('toastTicksReset'), prev);
   }
+  clearLocationHash();
   saveState();
   syncInputsFromState();
   renderAll();
@@ -3999,6 +4097,7 @@ function toggleHoleTick(holeId) {
   if (set.has(holeId)) set.delete(holeId);
   else set.add(holeId);
   state.checked = [...set];
+  clearLocationHash();
   saveState();
   renderAll();
 }
@@ -4077,35 +4176,59 @@ function stepMm(kind) {
 
 function wireStepper(inputId, decId, incId, prop, kind, minMm, maxMm) {
   const input = el(inputId);
-  const readVal = () => {
-    const v = Number(input.value);
-    if (!Number.isFinite(v)) return;
+  let editSnapshot = null;
+
+  const parseTarget = () => {
+    const raw = input.value.trim();
+    if (raw === '') return null;
+    const v = Number(raw);
+    if (!Number.isFinite(v)) return null;
     if (kind === 'count') {
-      mutateGeometry(s => { s[prop] = Math.round(clampNum(v, 1, 24, s[prop])); });
-    } else {
-      mutateGeometry(s => { s[prop] = clampNum(v * UNIT_MM[s.unit], minMm, maxMm, s[prop]); });
+      const next = Math.round(v);
+      return next >= 1 && next <= 24 ? next : null;
     }
+    const mm = v * UNIT_MM[state.unit];
+    return mm >= minMm && mm <= maxMm ? mm : null;
   };
-  input.onchange = readVal;
+
+  input.onfocus = () => {
+    editSnapshot = null;
+  };
+
   input.oninput = () => {
-    const v = Number(input.value);
-    if (!Number.isFinite(v) || input.value.trim() === '') return;
-    if (kind === 'count') {
-      if (v >= 1 && v <= 24) {
-        state.count = Math.round(v);
-        saveState();
-        renderAll();
+    if (input.readOnly) return;
+    const nextVal = parseTarget();
+    if (nextVal === null || Math.abs(nextVal - state[prop]) < 1e-9) return;
+    if (!editSnapshot) editSnapshot = { ...state, checked: [...state.checked] };
+    mutateGeometry(s => { s[prop] = nextVal; }, editSnapshot);
+  };
+
+  input.onchange = () => {
+    if (input.readOnly) return;
+    const raw = input.value.trim();
+    const v = Number(raw);
+    if (raw !== '' && Number.isFinite(v)) {
+      const clamped = kind === 'count'
+        ? Math.round(clampNum(v, 1, 24, state[prop]))
+        : clampNum(v * UNIT_MM[state.unit], minMm, maxMm, state[prop]);
+      if (Math.abs(clamped - state[prop]) > 1e-9) {
+        mutateGeometry(s => { s[prop] = clamped; }, editSnapshot);
+      } else {
+        syncInputsFromState();
       }
     } else {
-      const mm = v * UNIT_MM[state.unit];
-      if (mm >= minMm && mm <= maxMm) {
-        state[prop] = mm;
-        saveState();
-        renderAll();
-      }
+      syncInputsFromState();
     }
+    editSnapshot = null;
   };
+
+  input.onblur = () => {
+    editSnapshot = null;
+    syncInputsFromState();
+  };
+
   el(decId).onclick = () => {
+    if (input.readOnly) return;
     mutateGeometry(s => {
       const delta = stepMm(kind);
       s[prop] = kind === 'count'
@@ -4114,6 +4237,7 @@ function wireStepper(inputId, decId, incId, prop, kind, minMm, maxMm) {
     });
   };
   el(incId).onclick = () => {
+    if (input.readOnly) return;
     mutateGeometry(s => {
       const delta = stepMm(kind);
       s[prop] = kind === 'count'
@@ -4194,6 +4318,7 @@ el('copyListBtn').onclick = () => copyText(buildChecklistText(), 'toastCopiedLis
 
 el('exportSvgBtn').onclick = () => {
   const calc = lastCalc || calculateLayout(state);
+  if (!calc.valid) return;
   const svg = buildTapeSvg(calc, true);
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
   const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
